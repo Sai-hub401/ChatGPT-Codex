@@ -9,12 +9,12 @@ const directions = [
   [1, -1],  [1, 0],  [1, 1],
 ];
 
-const boardElement = document.getElementById("board");
-const currentPlayerElement = document.getElementById("current-player");
-const scoreElement = document.getElementById("score");
-const messageElement = document.getElementById("message");
-const resetButton = document.getElementById("reset-button");
-const hintToggleButton = document.getElementById("hint-toggle");
+let boardElement;
+let currentPlayerElement;
+let scoreElement;
+let messageElement;
+let resetButton;
+let hintToggleButton;
 
 let boardState = [];
 let currentPlayer = TILE_BLACK;
@@ -22,6 +22,7 @@ let gameOver = false;
 let hintsVisible = true;
 
 function createBoard() {
+  if (!boardElement) return;
   boardElement.innerHTML = "";
   boardElement.style.setProperty("--board-size", BOARD_SIZE);
 
@@ -50,13 +51,17 @@ function initialiseBoardState() {
   boardState[mid][mid - 1] = TILE_BLACK;
   currentPlayer = TILE_BLACK;
   gameOver = false;
-  messageElement.textContent = "";
+  if (messageElement) {
+    messageElement.textContent = "";
+  }
   updateBoardUI(getValidMoves(currentPlayer));
   updateStatus();
 }
 
 function updateBoardUI(validMoves = []) {
   const validSet = new Set(validMoves.map(({ row, col }) => `${row}-${col}`));
+
+  if (!boardElement) return;
 
   Array.from(boardElement.children).forEach((cell) => {
     const row = Number(cell.dataset.row);
@@ -83,9 +88,15 @@ function updateBoardUI(validMoves = []) {
 function updateStatus(extraMessage = "") {
   const { black, white } = countPieces();
   const turnText = currentPlayer === TILE_BLACK ? "黒の番です" : "白の番です";
-  currentPlayerElement.textContent = gameOver ? "ゲーム終了" : turnText;
-  scoreElement.textContent = `黒: ${black} / 白: ${white}`;
-  messageElement.textContent = extraMessage;
+  if (currentPlayerElement) {
+    currentPlayerElement.textContent = gameOver ? "ゲーム終了" : turnText;
+  }
+  if (scoreElement) {
+    scoreElement.textContent = `黒: ${black} / 白: ${white}`;
+  }
+  if (messageElement) {
+    messageElement.textContent = extraMessage;
+  }
 }
 
 function countPieces() {
@@ -209,14 +220,32 @@ function toggleHints() {
 }
 
 function setupEventListeners() {
+  if (!resetButton || !hintToggleButton) return;
+
   resetButton.addEventListener("click", initialiseBoardState);
   hintToggleButton.addEventListener("click", toggleHints);
 }
 
 function startGame() {
+  boardElement = document.getElementById("board");
+  currentPlayerElement = document.getElementById("current-player");
+  scoreElement = document.getElementById("score");
+  messageElement = document.getElementById("message");
+  resetButton = document.getElementById("reset-button");
+  hintToggleButton = document.getElementById("hint-toggle");
+
+  if (!boardElement || !currentPlayerElement || !scoreElement || !messageElement || !resetButton || !hintToggleButton) {
+    console.error("必要な要素が見つからないため、ゲームを初期化できませんでした。");
+    return;
+  }
+
   createBoard();
   setupEventListeners();
   initialiseBoardState();
 }
 
-startGame();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startGame);
+} else {
+  startGame();
+}
