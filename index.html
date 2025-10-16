@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ウェブ版オセロ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <h1 class="app__title">ウェブ版オセロ</h1>
+      <p class="app__subtitle">黒と白を交互に配置して、より多くのマスを獲得しよう！</p>
+    </header>
+
+    <section class="app__status" aria-live="polite">
+      <div class="status__turn" id="current-player">黒の番です</div>
+      <div class="status__score" id="score">黒: 2 / 白: 2</div>
+      <div class="status__message" id="message"></div>
+    </section>
+
+    <section class="app__board" aria-label="オセロの盤面">
+      <div class="board" id="board" role="grid" aria-rowcount="8" aria-colcount="8"></div>
+    </section>
+
+    <section class="app__controls">
+      <button type="button" id="reset-button" class="button">リセット</button>
+      <button type="button" id="hint-toggle" class="button button--secondary" aria-pressed="true">ヒントを非表示</button>
+    </section>
+
+    <section class="app__rules">
+      <h2>遊び方</h2>
+      <ol>
+        <li>黒からスタートします。置きたいマスをクリックしてください。</li>
+        <li>相手の石を自分の石で挟むと、その石をひっくり返して自分の色にできます。</li>
+        <li>置ける場所がない場合は自動的にパスします。両者とも置けない場合にゲーム終了です。</li>
+        <li>盤面が埋まるか両者が置けなくなった時点で、石の枚数が多い方の勝ちです。</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
